@@ -1,5 +1,6 @@
 package com.nobru.api_ai.api.domain.schedule;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,12 +16,15 @@ public class TimeSlot {
     private Long id;
 
     @Getter
+    @Schema(type = "string", format = "time", example = "09:00:00")
     private LocalTime startTime;
 
     @Getter
+    @Schema(example = "true")
     private boolean available;
 
     @Setter
+    @Schema(hidden = true)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "schedule_id")
     private Schedule schedule;
