@@ -1,16 +1,15 @@
 # Estágio 1: Build
-FROM maven:3.9.9-eclipse-temurin-24 AS build
+FROM maven:3.9.11-amazoncorretto-24 AS build
 LABEL authors="nobru"
 WORKDIR /app
 COPY . .
 RUN mvn clean package -DskipTests
 
 # Estágio 2: Execução
-FROM eclipse-temurin:24-jre
+FROM amazoncorretto:24-al2023-headless
 WORKDIR /app
 
-# Instalar curl para healthcheck
-RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+# O healthcheck do compose usa curl, que já vem no Amazon Linux 2023 (o CI confere)
 
 # Copia o JAR do estágio de build de forma dinâmica
 COPY --from=build /app/target/*.jar app.jar
