@@ -3,6 +3,7 @@ package com.nobru.api_ai.api.service;
 import com.nobru.api_ai.api.domain.schedule.AvailableTimesCalculator;
 import com.nobru.api_ai.api.domain.schedule.Schedule;
 import com.nobru.api_ai.api.dto.CreateScheduleRequest;
+import com.nobru.api_ai.api.exception.BarberAvailabilityConflictException;
 import com.nobru.api_ai.api.exception.InvalidScheduleDateException;
 import com.nobru.api_ai.api.repository.ScheduleRepository;
 import jakarta.transaction.Transactional;
@@ -39,6 +40,9 @@ public class ScheduleService {
         if (request.date().isEqual(LocalDate.now()) && request.slots().stream().anyMatch(d -> d.isBefore(LocalTime.now()))) throw new InvalidScheduleDateException("Os horários do agendamento não podem ser anteriores à hora atual");
 
         barberService.getBarberById(businessId, barberId);
+        if (scheduleRepository.findByBusinessIdAndBarberIdAndDate(businessId, barberId, request.date()).isPresent()) {
+            throw new BarberAvailabilityConflictException();
+        }
         Schedule schedule = Schedule.create(businessId, barberId, request.date(), request.slots());
         return scheduleRepository.save(schedule);
     }

@@ -140,6 +140,18 @@ paths:
               schema:
                 $ref: "#/components/schemas/Schedule"
         "400":
+          description: Data ou horários ausentes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "409":
+          description: O barbeiro já tem agenda neste dia
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "422":
           description: Data ou horário no passado
           content:
             application/json:
@@ -158,6 +170,51 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiErrorResponse"
   /api/bookings:
+    get:
+      tags:
+      - Agendamentos
+      summary: Lista os agendamentos do negócio
+      description: "Ordenados por data e hora. Filtros opcionais e combináveis: barbeiro\
+        \ e dia."
+      operationId: listBookings
+      parameters:
+      - name: barberId
+        in: query
+        description: Só os agendamentos deste barbeiro
+        required: false
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: date
+        in: query
+        description: Só os agendamentos deste dia (ISO)
+        required: false
+        schema:
+          type: string
+          format: date
+        example: 2027-01-15
+      responses:
+        "200":
+          description: OK (lista vazia se nada for encontrado)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BookingResponse"
+        "400":
+          description: Filtro em formato inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: "Token ausente, inválido ou expirado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
     post:
       tags:
       - Agendamentos
@@ -179,8 +236,15 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BookingResponse"
+        "400":
+          description: Campos ausentes ou inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
         "404":
-          description: "Barbeiro, serviço ou horário não encontrado no negócio"
+          description: "Barbeiro, serviço, agenda do dia ou horário não encontrado\
+            \ no negócio"
           content:
             application/json:
               schema:
@@ -198,6 +262,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiErrorResponse"
   /api/barbershop-services:
+    get:
+      tags:
+      - Serviços
+      summary: Lista os serviços do negócio
+      description: Ordenados por nome.
+      operationId: listServices
+      responses:
+        "200":
+          description: OK (lista vazia se não houver serviços)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceType"
+        "401":
+          description: "Token ausente, inválido ou expirado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
     post:
       tags:
       - Serviços
@@ -216,6 +301,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ServiceType"
+        "400":
+          description: Campos ausentes ou inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
         "401":
           description: "Token ausente, inválido ou expirado"
           content:
@@ -223,6 +314,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiErrorResponse"
   /api/barbers:
+    get:
+      tags:
+      - Barbeiros
+      summary: Lista os barbeiros do negócio
+      description: Ordenados por nome.
+      operationId: listBarbers
+      responses:
+        "200":
+          description: OK (lista vazia se não houver barbeiros)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Barber"
+        "401":
+          description: "Token ausente, inválido ou expirado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
     post:
       tags:
       - Barbeiros
@@ -511,6 +623,10 @@ components:
             type: string
             format: time
             example: 09:00:00
+          minItems: 1
+      required:
+      - date
+      - slots
     Schedule:
       type: object
       properties:
@@ -578,6 +694,10 @@ components:
           type: integer
           format: int64
           example: 10
+        barberId:
+          type: integer
+          format: int64
+          example: 1
         customerName:
           type:
           - string
@@ -617,6 +737,7 @@ components:
           example: 55.0
       required:
       - name
+      - price
     ServiceType:
       type: object
       properties:

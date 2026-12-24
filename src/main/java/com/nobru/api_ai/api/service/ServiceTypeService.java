@@ -48,6 +48,6 @@ public class ServiceTypeService {
     }
 
     public List<ServiceType> getAllServices(Long businessId) {
-        return repository.findAllByBusinessId(businessId);
+        return repository.findAllByBusinessIdOrderByNameAsc(businessId);
     }
 }

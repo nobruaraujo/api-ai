@@ -117,8 +117,8 @@ class TenantIsolationTest extends AbstractIntegrationTest {
         createBarber(bearer(EMAIL_A, PASSWORD), "Joao").andExpect(status().isCreated());
         createBarber(bearer(EMAIL_B, PASSWORD), "Joao").andExpect(status().isCreated());
 
-        assertThat(barberRepository.findAllByBusinessId(businessA.getId())).hasSize(1);
-        assertThat(barberRepository.findAllByBusinessId(businessB.getId())).hasSize(1);
+        assertThat(barberRepository.findAllByBusinessIdOrderByNameAsc(businessA.getId())).hasSize(1);
+        assertThat(barberRepository.findAllByBusinessIdOrderByNameAsc(businessB.getId())).hasSize(1);
     }
 
     private org.springframework.test.web.servlet.ResultActions createBarber(String token, String name) throws Exception {

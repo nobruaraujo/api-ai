@@ -16,6 +16,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 import static com.nobru.api_ai.api.utils.URLMapping.ROOT_API_BARBERS;
 
 @RestController
@@ -39,6 +41,13 @@ public class BarberController {
     public ResponseEntity<Barber> createBarber(AuthPrincipal principal, @Valid @RequestBody CreateBarberRequest request) {
         Barber barber = barberService.createBarber(principal.businessId(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(barber);
+    }
+
+    @GetMapping
+    @Operation(summary = "Lista os barbeiros do negócio", description = "Ordenados por nome.")
+    @ApiResponse(responseCode = "200", description = "OK (lista vazia se não houver barbeiros)")
+    public List<Barber> listBarbers(AuthPrincipal principal) {
+        return barberService.getAllBarbers(principal.businessId());
     }
 
     @GetMapping("/{id}")

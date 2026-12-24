@@ -20,5 +20,5 @@ public interface BarberRepository extends JpaRepository<Barber, Long> {
 
     Optional<Barber> findByBusinessIdAndName(Long businessId, String name);
 
-    List<Barber> findAllByBusinessId(Long businessId);
+    List<Barber> findAllByBusinessIdOrderByNameAsc(Long businessId);
 }

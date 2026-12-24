@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -49,10 +50,12 @@ public class ScheduleController {
             description = "Cada item de `slots` vira um horário livre. A data não pode estar no passado e, se for hoje, "
                     + "os horários não podem já ter passado. Só pode existir uma agenda por barbeiro por dia.")
     @ApiResponse(responseCode = "200", description = "Agenda criada")
-    @ApiResponse(responseCode = "400", description = "Data ou horário no passado", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    @ApiResponse(responseCode = "400", description = "Data ou horários ausentes", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    @ApiResponse(responseCode = "409", description = "O barbeiro já tem agenda neste dia", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    @ApiResponse(responseCode = "422", description = "Data ou horário no passado", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     public Schedule createSchedule(AuthPrincipal principal,
                                    @Parameter(example = "1") @PathVariable Long barberId,
-                                   @RequestBody CreateScheduleRequest request) {
+                                   @Valid @RequestBody CreateScheduleRequest request) {
         return scheduleService.createSchedule(principal.businessId(), barberId, request);
     }
 }
