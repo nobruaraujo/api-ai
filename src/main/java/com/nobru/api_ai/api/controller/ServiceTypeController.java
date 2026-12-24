@@ -11,9 +11,12 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 import static com.nobru.api_ai.api.utils.URLMapping.ROOT_API_SERVICE_TYPE;
 
@@ -32,9 +35,17 @@ public class ServiceTypeController {
     @PostMapping
     @Operation(summary = "Cadastra um serviço")
     @ApiResponse(responseCode = "201", description = "Criado")
-    public ResponseEntity<ServiceType> createService(AuthPrincipal principal, @RequestBody ServiceTypeRequest request) {
+    @ApiResponse(responseCode = "400", description = "Campos ausentes ou inválidos", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    public ResponseEntity<ServiceType> createService(AuthPrincipal principal, @Valid @RequestBody ServiceTypeRequest request) {
         ServiceType barbershopService = service.createService(principal.businessId(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(barbershopService);
+    }
+
+    @GetMapping
+    @Operation(summary = "Lista os serviços do negócio", description = "Ordenados por nome.")
+    @ApiResponse(responseCode = "200", description = "OK (lista vazia se não houver serviços)")
+    public List<ServiceType> listServices(AuthPrincipal principal) {
+        return service.getAllServices(principal.businessId());
     }
 
     @GetMapping("/{id}")

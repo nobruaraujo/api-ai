@@ -34,7 +34,10 @@ class ErrorDispatchTest extends AbstractIntegrationTest {
 
     @Test
     void unsupportedMethodOnExistingRouteReturns405InsteadOf403() throws Exception {
-        ResponseEntity<String> response = get("/api/barbershop-services", bearer(EMAIL, PASSWORD));
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(HttpHeaders.AUTHORIZATION, bearer(EMAIL, PASSWORD));
+        ResponseEntity<String> response = rest.exchange("/api/barbershop-services", HttpMethod.DELETE,
+                new HttpEntity<>(headers), String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.METHOD_NOT_ALLOWED);
     }
 

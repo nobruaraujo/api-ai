@@ -13,7 +13,7 @@ public interface ServiceTypeRepository extends JpaRepository<ServiceType, Long> 
 
     Optional<ServiceType> findByIdAndBusinessId(Long id, Long businessId);
 
-    List<ServiceType> findAllByBusinessId(Long businessId);
+    List<ServiceType> findAllByBusinessIdOrderByNameAsc(Long businessId);
 
     List<ServiceType> findAllByBusinessIdAndIdIn(Long businessId, Collection<Long> ids);
 }

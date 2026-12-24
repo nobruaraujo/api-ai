@@ -48,6 +48,9 @@ class OpenApiDocsTest {
             assertThat(paths.has("/api/auth/logout")).isTrue();
             assertThat(paths.has("/api/auth/me")).isTrue();
             assertThat(paths.get("/api/barbers").has("post")).isTrue();
+            assertThat(paths.get("/api/barbers").has("get")).isTrue();
+            assertThat(paths.get("/api/bookings").has("get")).isTrue();
+            assertThat(paths.get("/api/barbershop-services").has("get")).isTrue();
             assertThat(paths.get("/api/barbers/{id}").has("get")).isTrue();
             assertThat(paths.get("/api/bookings").has("post")).isTrue();
             assertThat(paths.get("/api/bookings/{id}").has("get")).isTrue();

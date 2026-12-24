@@ -37,7 +37,7 @@ public class BarberService {
     }
 
     public List<Barber> getAllBarbers(Long businessId) {
-        return barberRepository.findAllByBusinessId(businessId);
+        return barberRepository.findAllByBusinessIdOrderByNameAsc(businessId);
     }
 
     public Barber getBarberByName(Long businessId, String name) {

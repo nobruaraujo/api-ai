@@ -6,6 +6,9 @@ public record BookingResponse(
    @Schema(example = "10")
    Long id,
 
+   @Schema(example = "1")
+   Long barberId,
+
    @Schema(description = "Ainda não preenchido (sempre null)", nullable = true)
    String customerName,
 
