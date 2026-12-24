@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: corretto
-          java-version: '24'
+          java-version: '25'
           cache: maven
 
       # Tests use in-memory H2 and fake credentials, so no secrets are needed.

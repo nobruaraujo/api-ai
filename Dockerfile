@@ -1,12 +1,12 @@
 # Estágio 1: Build
-FROM maven:3.9.11-amazoncorretto-24 AS build
+FROM maven:3.9.16-amazoncorretto-25 AS build
 LABEL authors="nobru"
 WORKDIR /app
 COPY . .
 RUN mvn clean package -DskipTests
 
 # Estágio 2: Execução
-FROM amazoncorretto:24-al2023-headless
+FROM amazoncorretto:25-al2023-headless
 WORKDIR /app
 
 # O healthcheck do compose usa curl, que já vem no Amazon Linux 2023 (o CI confere)
