@@ -26,6 +26,9 @@ public class Booking {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "business_id", nullable = false)
+    private Long businessId;
+
     @Column(name = "barber_id", nullable = false)
     private Long barberId;
 
@@ -36,7 +39,8 @@ public class Booking {
     private LocalDate date;
     private LocalTime time;
 
-    public Booking(Long barberId, LocalDate date, LocalTime time, ServiceType serviceType) {
+    public Booking(Long businessId, Long barberId, LocalDate date, LocalTime time, ServiceType serviceType) {
+        this.businessId = businessId;
         this.barberId = barberId;
         this.date = date;
         this.time = time;

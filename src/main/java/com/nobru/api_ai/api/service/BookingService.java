@@ -28,11 +28,12 @@ public class BookingService {
     private final BookingMapper bookingMapper;
 
     @Transactional
-    public BookingResponse createBooking(BookingRequest request) {
-        Barber barber = barberService.getBarberById(request.barberId());
-        ServiceType serviceType = serviceTypeService.getServiceById(request.serviceTypeId());
+    public BookingResponse createBooking(Long businessId, BookingRequest request) {
+        Barber barber = barberService.getBarberById(businessId, request.barberId());
+        ServiceType serviceType = serviceTypeService.getServiceById(businessId, request.serviceTypeId());
 
-        Schedule schedule = scheduleRepository.findByBarberIdAndDate(barber.getId(), request.date())
+        Schedule schedule = scheduleRepository
+                .findByBusinessIdAndBarberIdAndDate(businessId, barber.getId(), request.date())
                 .orElseThrow(() -> new IllegalArgumentException("Barbeiro não disponível no dia informado"));
 
         TimeSlot slot = schedule.getTimeSlots().stream()
@@ -49,6 +50,7 @@ public class BookingService {
 
         try {
             Booking booking = Booking.builder()
+                    .businessId(businessId)
                     .barberId(barber.getId())
                     .date(request.date())
                     .time(request.time())
@@ -61,8 +63,8 @@ public class BookingService {
         }
     }
 
-    public BookingResponse getBookById(Long id) {
-        Booking booking = bookingRepository.findById(id)
+    public BookingResponse getBookById(Long businessId, Long id) {
+        Booking booking = bookingRepository.findByIdAndBusinessId(id, businessId)
                 .orElseThrow(() -> new BookingNotFoundException(id));
         return bookingMapper.toResponse(booking);
     }

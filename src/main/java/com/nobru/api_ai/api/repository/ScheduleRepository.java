@@ -11,11 +11,12 @@ import java.util.Optional;
 @Repository
 public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
 
-    List<Schedule> findByBarberIdAndDateBetween(
+    List<Schedule> findByBusinessIdAndBarberIdAndDateBetween(
+            Long businessId,
             Long barberId,
             LocalDate from,
             LocalDate to
     );
 
-    Optional<Schedule> findByBarberIdAndDate(Long barberId, LocalDate date);
+    Optional<Schedule> findByBusinessIdAndBarberIdAndDate(Long businessId, Long barberId, LocalDate date);
 }

@@ -5,7 +5,13 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "barbers", uniqueConstraints = @UniqueConstraint(columnNames = "name"))
+@Table(
+        name = "barbers",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_barbers_business_name",
+                columnNames = {"business_id", "name"}
+        )
+)
 @Data
 @NoArgsConstructor
 public class Barber {
@@ -14,10 +20,14 @@ public class Barber {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "business_id", nullable = false)
+    private Long businessId;
+
+    @Column(nullable = false)
     private String name;
 
-    public Barber(String name) {
+    public Barber(Long businessId, String name) {
+        this.businessId = businessId;
         this.name = name;
     }
 }

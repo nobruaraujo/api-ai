@@ -20,7 +20,8 @@ public class TwilioWebhook {
 
     @PostMapping(value = "/whatsapp/callback", produces = MediaType.APPLICATION_XML_VALUE)
     public ResponseEntity<Object> receiveWhatsApp(@RequestParam Map<String, String> params) {
-        log.info("WhatsApp Message received");
+        // Never log the body or the sender phone number: MessageSid is the only safe correlator.
+        log.info("WhatsApp message received. MessageSid={}", params.getOrDefault("MessageSid", "unknown"));
 
         processMessageWhatsApp.execute(params);
 
