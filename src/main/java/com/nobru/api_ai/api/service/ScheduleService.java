@@ -22,9 +22,11 @@ public class ScheduleService {
     private final AvailableTimesCalculator calculator;
     private final BarberService barberService;
 
-    public List<LocalTime> getAvailableTimes(Long barberId, LocalDate date) {
+    public List<LocalTime> getAvailableTimes(Long businessId, Long barberId, LocalDate date) {
+        barberService.getBarberById(businessId, barberId);
+
         Optional<Schedule> schedule = scheduleRepository
-                .findByBarberIdAndDate(barberId, date);
+                .findByBusinessIdAndBarberIdAndDate(businessId, barberId, date);
 
         if (schedule.isEmpty()) return List.of();
 
@@ -32,12 +34,12 @@ public class ScheduleService {
     }
 
     @Transactional
-    public Schedule createSchedule(Long barberId, CreateScheduleRequest request) {
+    public Schedule createSchedule(Long businessId, Long barberId, CreateScheduleRequest request) {
         if (request.date().isBefore(LocalDate.now())) throw new InvalidScheduleDateException("A data do agendamento não pode ser anterior à data atual");
         if (request.date().isEqual(LocalDate.now()) && request.slots().stream().anyMatch(d -> d.isBefore(LocalTime.now()))) throw new InvalidScheduleDateException("Os horários do agendamento não podem ser anteriores à hora atual");
 
-        barberService.getBarberById(barberId);
-        Schedule schedule = Schedule.create(barberId, request.date(), request.slots());
+        barberService.getBarberById(businessId, barberId);
+        Schedule schedule = Schedule.create(businessId, barberId, request.date(), request.slots());
         return scheduleRepository.save(schedule);
     }
 

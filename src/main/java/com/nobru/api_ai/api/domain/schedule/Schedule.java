@@ -27,6 +27,10 @@ public class Schedule {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "business_id", nullable = false)
+    private Long businessId;
+
+    @Column(name = "barber_id")
     private Long barberId;
 
     private LocalDate date;
@@ -42,12 +46,13 @@ public class Schedule {
                 .toList();
     }
 
-    public static Schedule create(Long barberId, LocalDate date, List<LocalTime> slots) {
+    public static Schedule create(Long businessId, Long barberId, LocalDate date, List<LocalTime> slots) {
         List<TimeSlot> timeSlots = slots.stream()
                 .map(time -> new TimeSlot(time, true))
                 .toList();
 
         Schedule schedule = Schedule.builder()
+                .businessId(businessId)
                 .barberId(barberId)
                 .date(date)
                 .timeSlots(timeSlots)

@@ -7,6 +7,7 @@ public class URLMapping {
     public static final String ROOT_API_BARBERS = ROOT_API + "/barbers";
     public static final String ROOT_API_SERVICE_TYPE = ROOT_API + "/barbershop-services";
     public static final String ROOT_API_MEMORY_CHAT = ROOT_API + "/chat";
+    public static final String ROOT_API_AUTH = ROOT_API + "/auth";
 
     private URLMapping() {}
 }

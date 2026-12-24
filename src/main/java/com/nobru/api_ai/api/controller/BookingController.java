@@ -3,6 +3,7 @@ package com.nobru.api_ai.api.controller;
 import com.nobru.api_ai.api.domain.dto.BookingRequest;
 import com.nobru.api_ai.api.domain.response.BookingResponse;
 import com.nobru.api_ai.api.service.BookingService;
+import com.nobru.api_ai.auth.web.AuthPrincipal;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,14 +21,14 @@ public class BookingController {
     }
 
     @PostMapping
-    public ResponseEntity<BookingResponse> createBooking(@RequestBody BookingRequest request) {
-        BookingResponse booking = bookingService.createBooking(request);
+    public ResponseEntity<BookingResponse> createBooking(AuthPrincipal principal, @RequestBody BookingRequest request) {
+        BookingResponse booking = bookingService.createBooking(principal.businessId(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(booking);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<BookingResponse> findBooking(@PathVariable Long id) {
-        BookingResponse booking = bookingService.getBookById(id);
+    public ResponseEntity<BookingResponse> findBooking(AuthPrincipal principal, @PathVariable Long id) {
+        BookingResponse booking = bookingService.getBookById(principal.businessId(), id);
         return ResponseEntity.ok(booking);
     }
 }

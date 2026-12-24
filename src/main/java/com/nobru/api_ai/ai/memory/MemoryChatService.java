@@ -2,10 +2,6 @@ package com.nobru.api_ai.ai.memory;
 
 import com.nobru.api_ai.ai.persona.PersonaConfig;
 import com.nobru.api_ai.api.exception.MemoryChatServiceException;
-import com.nobru.api_ai.api.service.BarberService;
-import com.nobru.api_ai.api.service.BookingService;
-import com.nobru.api_ai.api.service.ScheduleService;
-import com.nobru.api_ai.api.service.ServiceTypeService;
 import com.nobru.api_ai.api.tools.BarberTools;
 import com.nobru.api_ai.whatsapp.domain.dto.IncomingWhatsAppMessage;
 import com.nobru.api_ai.whatsapp.gateway.ChatAIProcessor;
@@ -22,20 +18,12 @@ import static com.nobru.api_ai.ai.persona.PersonaConfig.SYSTEM_PROMPT;
 public class MemoryChatService implements ChatAIProcessor {
 
     private final ChatClient chatClient;
-    private final BookingService bookingService;
-    private final BarberService barberService;
-    private final ServiceTypeService serviceTypeService;
-    private final ScheduleService scheduleService;
 
-    public MemoryChatService(ChatClient.Builder chatClientBuilder, ChatMemory chatMemory, BookingService bookingService, BarberService barberService, ServiceTypeService serviceTypeService, ScheduleService scheduleService) {
-        this.bookingService = bookingService;
-        this.barberService = barberService;
-        this.serviceTypeService = serviceTypeService;
-        this.scheduleService = scheduleService;
+    public MemoryChatService(ChatClient.Builder chatClientBuilder, ChatMemory chatMemory, BarberTools barberTools) {
         this.chatClient = chatClientBuilder
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .defaultSystem(PersonaConfig.SYSTEM_PERSONA)
-                .defaultTools(new BarberTools(bookingService, barberService, serviceTypeService, scheduleService))
+                .defaultTools(barberTools)
                 .build();
     }
 

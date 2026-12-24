@@ -18,29 +18,30 @@ public class BarberService {
 
     private final BarberRepository barberRepository;
 
-    public Barber createBarber(CreateBarberRequest request) {
-        log.info("Creating barber with name: {}", request.name());
+    public Barber createBarber(Long businessId, CreateBarberRequest request) {
         String name = request.name().toUpperCase();
+        log.info("Creating barber for business {}", businessId);
 
-        if (barberRepository.existsByName(name)) {
-            log.error("Barber with name {} already exists.", name);
+        if (barberRepository.existsByBusinessIdAndName(businessId, name)) {
+            log.error("Barber with name {} already exists for business {}.", name, businessId);
             throw new EntityAlreadyExistsException(String.format("Barber with name %s already exists.", name));
         }
 
-        return barberRepository.save(new Barber(name));
+        return barberRepository.save(new Barber(businessId, name));
     }
 
-    public Barber getBarberById(Long id) {
-        log.info("Retrieving barber with id: {}", id);
-        return barberRepository.findById(id)
+    public Barber getBarberById(Long businessId, Long id) {
+        log.info("Retrieving barber {} for business {}", id, businessId);
+        return barberRepository.findByIdAndBusinessId(id, businessId)
                 .orElseThrow(() -> new BarberNotFoundException(id));
     }
 
-    public List<Barber> getAllBarbers() {
-        return barberRepository.findAll();
+    public List<Barber> getAllBarbers(Long businessId) {
+        return barberRepository.findAllByBusinessId(businessId);
     }
 
-    public Barber getBarberByName(String name) {
-        return barberRepository.findByName(name).orElseThrow(() -> new BarberNotFoundException(name));
+    public Barber getBarberByName(Long businessId, String name) {
+        return barberRepository.findByBusinessIdAndName(businessId, name)
+                .orElseThrow(() -> new BarberNotFoundException(name));
     }
 }

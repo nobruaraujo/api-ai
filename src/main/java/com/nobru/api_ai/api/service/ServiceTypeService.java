@@ -18,17 +18,17 @@ public class ServiceTypeService {
         this.repository = serviceTypeRepository;
     }
 
-    public ServiceType createService(ServiceTypeRequest request) {
-        return repository.save(new ServiceType(request.name(), request.price()));
+    public ServiceType createService(Long businessId, ServiceTypeRequest request) {
+        return repository.save(new ServiceType(businessId, request.name(), request.price()));
     }
 
-    public ServiceType getServiceById(Long id) {
-        return repository.findById(id)
+    public ServiceType getServiceById(Long businessId, Long id) {
+        return repository.findByIdAndBusinessId(id, businessId)
                 .orElseThrow(() -> new ServiceTypeNotFoundException(id));
     }
 
-    public Set<ServiceType> getServicesByIds(Set<Long> idServices) {
-        List<ServiceType> services = repository.findAllById(idServices);
+    public Set<ServiceType> getServicesByIds(Long businessId, Set<Long> idServices) {
+        List<ServiceType> services = repository.findAllByBusinessIdAndIdIn(businessId, idServices);
         validateServiceType(idServices, services);
         return new HashSet<>(services);
     }
@@ -47,7 +47,7 @@ public class ServiceTypeService {
         }
     }
 
-    public List<ServiceType> getAllServices() {
-        return repository.findAll();
+    public List<ServiceType> getAllServices(Long businessId) {
+        return repository.findAllByBusinessId(businessId);
     }
 }
