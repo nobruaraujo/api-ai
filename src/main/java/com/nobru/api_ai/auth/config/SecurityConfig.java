@@ -5,6 +5,7 @@ import com.nobru.api_ai.auth.web.JwtClaims;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import jakarta.servlet.DispatcherType;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -54,6 +55,9 @@ public class SecurityConfig {
                 .anonymous(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Internal forward to /error after the original request was already authorized.
+                        // Without this, every 404/405/500 rendered by Spring would surface as 403.
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, ROOT_API_AUTH + "/login").permitAll()
                         .requestMatchers(HttpMethod.POST, ROOT_API_AUTH + "/refresh").permitAll()
