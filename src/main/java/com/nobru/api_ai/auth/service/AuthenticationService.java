@@ -81,7 +81,7 @@ public class AuthenticationService {
         return buildResult(user, business, membership.getRole(), refresh.rawToken());
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = AuthenticationFailedException.class)
     public AuthenticationResult refresh(String rawRefreshToken) {
         if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
             throw new AuthenticationFailedException();

@@ -40,7 +40,7 @@ public class AuthPrincipalArgumentResolver implements HandlerMethodArgumentResol
             throw new InsufficientAuthenticationException("Token sem escopo de negócio");
         }
         Long businessId = Long.valueOf(String.valueOf(businessClaim));
-        Role role = Role.valueOf(String.valueOf(jwt.getClaim(JwtClaims.ROLE)));
+        Role role = Role.valueOf(jwt.getClaimAsString(JwtClaims.ROLE));
         return new AuthPrincipal(userId, businessId, role);
     }
 }

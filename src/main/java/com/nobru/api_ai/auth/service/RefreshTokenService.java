@@ -44,7 +44,7 @@ public class RefreshTokenService {
      * Validates and rotates a refresh token. Reusing an already rotated/revoked token
      * revokes the whole family and fails.
      */
-    @Transactional
+    @Transactional(noRollbackFor = AuthenticationFailedException.class)
     public IssuedRefreshToken rotate(String rawToken) {
         RefreshToken current = refreshTokenRepository.findByTokenHash(hash(rawToken))
                 .orElseThrow(AuthenticationFailedException::new);
