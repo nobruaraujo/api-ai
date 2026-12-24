@@ -19,6 +19,8 @@ services:
       retries: 5
 
   app:
+    # Published by CI; APP_TAG (commit SHA) is written to .env by scripts/deploy.sh.
+    image: ghcr.io/nobruaraujo/api-ai:${APP_TAG:-local}
     build: .
     container_name: api-ai-app
     restart: always

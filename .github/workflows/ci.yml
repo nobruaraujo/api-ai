@@ -54,3 +54,45 @@ jobs:
       # Only checks that the production image builds; nothing is published.
       - name: Build image
         run: docker build -t api-ai:ci .
+
+      # The compose healthcheck needs curl; without it every deploy would look unhealthy.
+      - name: Check runtime tools
+        run: |
+          docker run --rm --entrypoint java api-ai:ci -version
+          docker run --rm --entrypoint curl api-ai:ci --version
+
+  publish:
+    name: Publish image
+    needs: [test, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/nobruaraujo/api-ai:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build and push image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "$IMAGE" .
+          docker push "$IMAGE"
+
+  # Stays off until the repository variable DEPLOY_ENABLED is 'true' (docs/deploy/README.md).
+  deploy:
+    needs: publish
+    if: vars.DEPLOY_ENABLED == 'true'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      sha: ${{ github.sha }}
+    secrets: inherit
