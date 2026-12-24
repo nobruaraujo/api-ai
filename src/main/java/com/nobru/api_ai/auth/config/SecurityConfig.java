@@ -66,6 +66,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/whatsapp/callback").permitAll()
                         // Docker healthcheck hits this unauthenticated.
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
+                        // API docs: only exist when API_DOCS_ENABLED=true (404 otherwise); Nginx does not expose them.
+                        .requestMatchers(HttpMethod.GET, "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml",
+                                "/swagger-ui.html", "/swagger-ui/**").permitAll()
                         // The chat endpoint is an internal AI channel: never exposed over HTTP.
                         .requestMatchers(ROOT_API_MEMORY_CHAT + "/**").denyAll()
                         .requestMatchers("/actuator/**").denyAll()
