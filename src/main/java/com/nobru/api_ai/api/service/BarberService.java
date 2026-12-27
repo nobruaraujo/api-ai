@@ -23,7 +23,7 @@ public class BarberService {
         log.info("Creating barber for business {}", businessId);
 
         if (barberRepository.existsByBusinessIdAndName(businessId, name)) {
-            log.error("Barber with name {} already exists for business {}.", name, businessId);
+            log.error("Barber already exists for business {}.", businessId);
             throw new EntityAlreadyExistsException(String.format("Barber with name %s already exists.", name));
         }
 

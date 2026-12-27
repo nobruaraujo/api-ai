@@ -2,6 +2,7 @@ package com.nobru.api_ai.ai.memory;
 
 import com.nobru.api_ai.ai.chat.ChatMessageResponse;
 import com.nobru.api_ai.ai.chat.Chat;
+import com.nobru.api_ai.whatsapp.domain.dto.IncomingWhatsAppMessage;
 import io.swagger.v3.oas.annotations.Hidden;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,8 @@ public class MemoryChatController {
 
     @PostMapping("/send")
     public ChatMessageResponse sendMessageToOpenAI(@RequestBody Chat chat) {
-        String response = memoryChatService.sendMessageToOpenAI(chat.phoneNumber(), chat.message());
+        String response = memoryChatService.processMessage(
+                new IncomingWhatsAppMessage("unknown", chat.phoneNumber(), chat.message()));
         return new ChatMessageResponse(response);
     }
 }
