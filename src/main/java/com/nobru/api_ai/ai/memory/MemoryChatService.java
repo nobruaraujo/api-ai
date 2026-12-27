@@ -3,6 +3,7 @@ package com.nobru.api_ai.ai.memory;
 import com.nobru.api_ai.ai.persona.PersonaConfig;
 import com.nobru.api_ai.api.exception.MemoryChatServiceException;
 import com.nobru.api_ai.api.tools.BarberTools;
+import com.nobru.api_ai.api.utils.ExceptionSummary;
 import com.nobru.api_ai.whatsapp.domain.dto.IncomingWhatsAppMessage;
 import com.nobru.api_ai.whatsapp.gateway.ChatAIProcessor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,21 +29,17 @@ public class MemoryChatService implements ChatAIProcessor {
     }
 
     @Override
-    public String processMessage(IncomingWhatsAppMessage incomingWhatsAppMessage) {
-        return this.sendMessageToOpenAI(incomingWhatsAppMessage.userWhatsAppPhone(), incomingWhatsAppMessage.body());
-    }
-
-    public String sendMessageToOpenAI(String phoneNumber, String message) {
+    public String processMessage(IncomingWhatsAppMessage message) {
         try {
-            log.info("Processing message for phone number {}: {}", phoneNumber, message);
+            log.info("Processing message. MessageSid={}", message.messageSid());
             return this.chatClient.prompt()
                     .system(SYSTEM_PROMPT)
-                    .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, phoneNumber))
-                    .user(message)
+                    .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, message.userWhatsAppPhone()))
+                    .user(message.body())
                     .call()
                     .content();
         } catch (Exception e) {
-            log.error("Error processing message for phone number {}: {}", phoneNumber, e.getMessage(), e);
+            log.error("Error processing message. MessageSid={} {}", message.messageSid(), ExceptionSummary.of(e));
             throw new MemoryChatServiceException("Desculpe, ocorreu um erro ao processar sua mensagem. Por favor, tente novamente mais tarde.");
         }
     }

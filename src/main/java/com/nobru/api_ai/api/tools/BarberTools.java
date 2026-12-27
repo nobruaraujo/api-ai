@@ -36,19 +36,18 @@ public class BarberTools {
     @Tool(description = "Lista todos os barbeiros disponíveis na barbearia.")
     public List<String> listarBarbeiros() {
         log.info("Listando barbeiros disponíveis");
-        List<String> barbers = barberService.getAllBarbers(businessId())
-                .stream()
+        List<Barber> barbers = barberService.getAllBarbers(businessId());
+        log.info("Barbeiros encontrados com IDs: {}", barbers.stream().map(Barber::getId).toList());
+        return barbers.stream()
                 .map(Barber::getName)
                 .toList();
-        log.info("Barbeiros encontrados: {}", barbers);
-        return barbers;
     }
 
     @Tool(description = "Busca o Id de um barbeiro pelo nome.")
     public Long buscarBarbeiroPorNome(String name) {
-        log.info("Buscando barbeiro pelo nome: {}", name.toUpperCase());
+        log.info("Buscando barbeiro pelo nome");
         Barber barber = barberService.getBarberByName(businessId(), name.toUpperCase());
-        log.info("Barbeiro encontrado: {} com ID: {}", barber.getName(), barber.getId());
+        log.info("Barbeiro encontrado com ID: {}", barber.getId());
         return barber.getId();
     }
 
