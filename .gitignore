@@ -33,3 +33,6 @@ build/
 .vscode/
 
 .env
+
+### Agent team: tasks stay private (public repository) ###
+.tasks/
