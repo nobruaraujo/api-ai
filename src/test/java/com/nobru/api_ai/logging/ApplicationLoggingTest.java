@@ -152,10 +152,12 @@ class ApplicationLoggingTest extends AbstractIntegrationTest {
 
     @Test
     void rejectedWebhookCallIsLoggedByMessageSid(CapturedOutput output) throws Exception {
-        ResponseEntity<String> response = callWebhook("SM-rejected", false);
+        String messageSid = "SM00112233445566778899aabbccddeeff";
+
+        ResponseEntity<String> response = callWebhook(messageSid, false);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
-        assertThat(output).contains("SM-rejected").doesNotContain(PHONE, TEXT);
+        assertThat(output).contains(messageSid).doesNotContain(PHONE, TEXT);
     }
 
     @Test

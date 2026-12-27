@@ -3,9 +3,16 @@ package com.nobru.api_ai.whatsapp;
 import com.nobru.api_ai.whatsapp.usecase.ProcessMessageWhatsApp;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -17,7 +24,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.clearInvocations;
@@ -32,6 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@ExtendWith(OutputCaptureExtension.class)
 class TwilioWebhookSecurityTest {
 
     private static final String AUTH_TOKEN = "test-twilio-auth-token";
@@ -104,6 +114,56 @@ class TwilioWebhookSecurityTest {
 
         verify(processMessageWhatsApp).execute(argThat(p ->
                 "SM123".equals(p.get("MessageSid")) && "Oi, quero cortar o cabelo".equals(p.get("Body"))));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"SM0123456789abcdef0123456789abcdef", "MM0123456789ABCDEF0123456789ABCDEF"})
+    void rejectedCallIsLoggedWithAWellFormedMessageSid(String messageSid, CapturedOutput output) throws Exception {
+        rejectForged(messageSid);
+
+        assertThat(output).contains("MessageSid=" + messageSid);
+    }
+
+    @ParameterizedTest
+    @MethodSource("otherMessageSids")
+    void rejectedCallIsLoggedAsUnknownForAnyOtherMessageSid(String messageSid, CapturedOutput output) throws Exception {
+        rejectForged(messageSid);
+
+        assertThat(output)
+                .contains("(invalid signature). MessageSid=unknown")
+                .doesNotContain(messageSid);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    void rejectedCallWithoutMessageSidIsLoggedAsUnknown(String messageSid, CapturedOutput output) throws Exception {
+        rejectForged(messageSid);
+
+        assertThat(output).contains("(invalid signature). MessageSid=unknown");
+    }
+
+    static Stream<String> otherMessageSids() {
+        String valid = "SMfedcba9876543210fedcba9876543210";
+        return Stream.of(
+                "SM-short",
+                "XXfedcba9876543210fedcba9876543210",
+                "SMzzzzba9876543210fedcba9876543210",
+                valid + "0",
+                valid + "\n",
+                valid + "\nsecond line",
+                "A".repeat(5000));
+    }
+
+    private void rejectForged(String messageSid) throws Exception {
+        Map<String, String> params = validParams();
+        if (messageSid == null) {
+            params.remove("MessageSid");
+        } else {
+            params.put("MessageSid", messageSid);
+        }
+
+        mockMvc.perform(webhook(params, "Zm9yZ2VkLXNpZ25hdHVyZQ=="))
+                .andExpect(status().isForbidden());
     }
 
     private static Map<String, String> validParams() {

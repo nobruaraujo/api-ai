@@ -7,6 +7,10 @@ Na VPS, `scripts/deploy.sh` atualiza o repositório, baixa a imagem, faz backup 
 ele volta para a anterior e o workflow falha. **O rollback não desfaz mudanças no banco**: para isso,
 use o backup. Há alguns segundos de indisponibilidade em cada deploy.
 
+Quando a versão nova não fica saudável, as últimas 500 linhas do log da aplicação ficam na VPS, em
+`~/logs/failed-deploy/AAAAMMDD_HHMMSS_<sha>.log`, legíveis só pelo usuário de deploy. A saída do
+workflow mostra o caminho. São mantidos os 10 arquivos mais recentes.
+
 ## Configuração (uma vez)
 
 Os caminhos supõem o repositório em `/home/deploy/apps/api-ai`.
