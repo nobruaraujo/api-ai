@@ -12,6 +12,8 @@ import com.nobru.api_ai.whatsapp.gateway.MessageSender;
 import com.twilio.exception.ApiException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -25,15 +27,19 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.http.client.MockClientHttpResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.ResponseErrorHandler;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
@@ -71,6 +77,9 @@ class ApplicationLoggingTest extends AbstractIntegrationTest {
     @Autowired
     private BarberService barberService;
 
+    @Autowired
+    private ResponseErrorHandler aiErrorHandler;
+
     @MockitoBean
     private ChatModel chatModel;
 
@@ -92,7 +101,7 @@ class ApplicationLoggingTest extends AbstractIntegrationTest {
     @Test
     void aiFailureIsLoggedByTypeAndOrigin(CapturedOutput output) throws Exception {
         when(chatModel.call(any(Prompt.class))).thenAnswer(invocation -> {
-            throw new NonTransientAiException("401 - request from " + PHONE + ": " + TEXT,
+            throw new NonTransientAiException("request from " + PHONE + ": " + TEXT,
                     new IllegalStateException("Could not handle '" + TEXT + "' from " + PHONE));
         });
 
@@ -101,7 +110,26 @@ class ApplicationLoggingTest extends AbstractIntegrationTest {
         assertError(response, "Desculpe, ocorreu um erro ao processar sua mensagem. Por favor, tente novamente mais tarde.");
         assertThat(output)
                 .contains("SM-ai", NonTransientAiException.class.getName(), IllegalStateException.class.getName(),
-                        "at=com.nobru.api_ai.", "providerStatus=401")
+                        "at=com.nobru.api_ai.")
+                .doesNotContain(PHONE, TEXT);
+    }
+
+    /** The exception is built by the auto-configured handler, so the message format is the real one. */
+    @ParameterizedTest
+    @ValueSource(ints = {401, 429, 500})
+    void aiProviderStatusIsLogged(int status, CapturedOutput output) throws Exception {
+        byte[] providerBody = ("request from " + PHONE + ": " + TEXT).getBytes(StandardCharsets.UTF_8);
+        when(chatModel.call(any(Prompt.class))).thenAnswer(invocation -> {
+            aiErrorHandler.handleError(URI.create("http://ai.test"), HttpMethod.POST,
+                    new MockClientHttpResponse(providerBody, HttpStatus.valueOf(status)));
+            return null;
+        });
+
+        ResponseEntity<String> response = callWebhook("SM-status", true);
+
+        assertError(response, "Desculpe, ocorreu um erro ao processar sua mensagem. Por favor, tente novamente mais tarde.");
+        assertThat(output)
+                .contains("SM-status", "AiException", "providerStatus=" + status)
                 .doesNotContain(PHONE, TEXT);
     }
 

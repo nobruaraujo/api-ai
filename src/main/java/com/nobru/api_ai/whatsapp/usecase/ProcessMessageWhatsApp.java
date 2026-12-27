@@ -28,8 +28,7 @@ public class ProcessMessageWhatsApp {
             messageSender.sendWhatsAppMessage(userPhone, response);
         } catch (RuntimeException e) {
             log.error("Error sending reply. MessageSid={} {}", messageSid, ExceptionSummary.of(e));
-            // The cause is deliberately not chained: the web server logs whatever leaves this method,
-            // and provider messages are free text.
+            // Rethrown with a fixed description so that the response is still produced by /error.
             throw new IllegalStateException("WhatsApp reply could not be sent");
         }
     }

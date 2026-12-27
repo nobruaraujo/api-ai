@@ -17,8 +17,8 @@ import java.util.stream.Stream;
 public final class ExceptionSummary {
 
     private static final String APPLICATION_PACKAGE = "com.nobru.api_ai.";
-    /** Spring AI reports the HTTP status only as the prefix of the message: "429 - {response body}". */
-    private static final Pattern AI_STATUS_PREFIX = Pattern.compile("^(\\d{3}) - ");
+    /** Spring AI reports the HTTP status only at the start of the message, e.g. "HTTP 429 - ...". */
+    private static final Pattern AI_STATUS_PREFIX = Pattern.compile("^(?:HTTP )?(\\d{3}) - ");
 
     private ExceptionSummary() {
     }
