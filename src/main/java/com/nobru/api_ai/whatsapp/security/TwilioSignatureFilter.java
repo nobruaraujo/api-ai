@@ -18,13 +18,14 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Rejects any request to the Twilio webhook that is not provably signed by Twilio.
  *
  * <p>Checks, in order: the X-Twilio-Signature header over the exact public URL
  * ({@code twilio.webhook.url}), the AccountSid and the destination number (To).
- * Nothing from the request body is logged on failure — at most the MessageSid.
+ * Nothing from the request body is logged on failure — at most the MessageSid, when it has the SID format.
  */
 @Component
 @Slf4j
@@ -32,6 +33,7 @@ public class TwilioSignatureFilter extends OncePerRequestFilter {
 
     public static final String WEBHOOK_PATH = "/whatsapp/callback";
     private static final String SIGNATURE_HEADER = "X-Twilio-Signature";
+    private static final Pattern MESSAGE_SID = Pattern.compile("(SM|MM)[0-9a-fA-F]{32}");
 
     private final TwilioWebhookProperties properties;
     private final ObjectMapper objectMapper;
@@ -90,7 +92,8 @@ public class TwilioSignatureFilter extends OncePerRequestFilter {
     }
 
     private void reject(HttpServletResponse response, String messageSid, String reason) throws IOException {
-        log.warn("Rejected Twilio webhook call ({}). MessageSid={}", reason, messageSid);
+        log.warn("Rejected Twilio webhook call ({}). MessageSid={}", reason,
+                MESSAGE_SID.matcher(messageSid).matches() ? messageSid : "unknown");
         response.setStatus(HttpStatus.FORBIDDEN.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
