@@ -32,4 +32,4 @@ JAVA_HOME=<jdk-24> ./mvnw -B -ntp -Djava.version=24 verify
 
 - **Merge na `main` pode publicar em produção automaticamente.** Só o dono do projeto faz merge.
 - **O repositório é público.** Nada de secrets, dados de clientes ou vulnerabilidades ainda não corrigidas em commits, PRs ou issues.
-- Tasks ficam em `.tasks/`, fora do git.
+- Tasks ficam em `.tasks/`, fora do git, e são espelhadas no Jira: site `novak-dev.atlassian.net`, projeto `Irmandade Bot`.
